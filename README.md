@@ -31,7 +31,7 @@ OpenCode and Pi are excellent terminal agents, but their sessions are owned by t
 
 The UI is built with **OpenTUI + React**, the same modern native terminal stack used by today's terminal coding tools. OpenTUI gives DSH Mirror real layout, scrollboxes, Markdown rendering, selection, and fast 30 fps streaming without hand-rolling a terminal renderer.
 
-There is also an experimental version in the Blood language, which does less: [dsh-mirror-blood](https://github.com/chrisedington/dsh-mirror-blood).
+There is also a version in the Blood language, as one small native program that needs no Node.js itself: [dsh-mirror-blood](https://github.com/chrisedington/dsh-mirror-blood). It has [a comparison of the two](https://github.com/chrisedington/dsh-mirror-blood#two-mirrors).
 
 ## Quick start
 
