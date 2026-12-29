@@ -1,0 +1,44 @@
+{
+  "name": "@dsh-mirror/core",
+  "version": "0.1.0",
+  "description": "Observational DeepSeek Harness session client: follow sessions, read transcripts, and forward prompts without owning an agent loop.",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrisedington/dsh-tui-mirror.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/chrisedington/dsh-tui-mirror#readme",
+  "bugs": "https://github.com/chrisedington/dsh-tui-mirror/issues",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "client",
+    "transcript"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

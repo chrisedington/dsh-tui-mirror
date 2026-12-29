@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement within the pure-proxy philosophy.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the behavior you want and any DSH APIs or events it would use.
+    validations:
+      required: true
+  - type: checkboxes
+    id: purity
+    attributes:
+      label: Pure-proxy check
+      options:
+        - label: This does not require the mirror to run its own model, tools, or agent loop.
+          required: true
+        - label: This does not require writing transcripts or modifying DSH files.
+          required: true
+

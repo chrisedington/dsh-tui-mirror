@@ -1,0 +1,57 @@
+{
+  "name": "dsh-tui-mirror",
+  "version": "0.1.0",
+  "description": "A pure-proxy terminal mirror for DeepSeek Harness sessions, built with OpenTUI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrisedington/dsh-tui-mirror.git",
+    "directory": "packages/tui"
+  },
+  "homepage": "https://github.com/chrisedington/dsh-tui-mirror#readme",
+  "bugs": "https://github.com/chrisedington/dsh-tui-mirror/issues",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "tui",
+    "opentui",
+    "terminal",
+    "rex"
+  ],
+  "type": "module",
+  "bin": {
+    "dsh-mirror": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "dependencies": {
+    "@dsh-mirror/core": "0.1.0",
+    "@opentui/core": "0.9.19",
+    "@opentui/react": "0.9.19",
+    "react": "^19.2.0",
+    "react-devtools-core": "^7.0.1",
+    "ws": "^8.18.0"
+  },
+  "bundleDependencies": [
+    "@dsh-mirror/core"
+  ],
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/ws": "^8.18.0"
+  },
+  "engines": {
+    "bun": ">=1.3.14",
+    "node": ">=26.4.0"
+  }
+}

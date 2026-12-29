@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in DSH Mirror is broken or misleading.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Never include a real DSH launch URL, token, cookie, or private transcript contents.** Rephrase prompts and use the mock Host when possible.
+  - type: input
+    id: version
+    attributes:
+      label: DSH Mirror version
+      placeholder: output of `dsh-mirror --version`
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version and profile
+      placeholder: e.g. 0.4.0-rc.1, web profile
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Terminal / OS / runtime
+      placeholder: e.g. Rex 1.0.2, macOS 27, Bun 1.4.5
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start `bun run mock` or DSH
+        2. Run `dsh-mirror --url ...`
+        3. Press ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or captures
+      description: Remove tokens, personal paths, and private conversation text first.
+    validations:
+      required: false
+
