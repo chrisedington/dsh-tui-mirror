@@ -199,12 +199,10 @@ export function usage(rex = false): string {
   ].join('\n')
 }
 
-/** Reconstruct the flags that launch a mirror pane without exposing the launch URL. */
+/** Reconstruct the flags that launch a mirror pane. The launch URL and token never appear: Rex saves these. */
 export function mirrorCommandArgs(options: CliOptions, overrides: { urlFile?: string } = {}): string[] {
   const args: string[] = []
   if (overrides.urlFile) args.push('--url-file', overrides.urlFile)
-  else if (options.url) args.push('--url', options.url)
-  if (options.token && !overrides.urlFile) args.push('--token', options.token)
   if (options.port !== undefined) args.push('--port', options.port)
   if (options.openBrowser) args.push('--open')
   if (options.sessionRef) args.push('--session', options.sessionRef)

@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { homedir } from 'node:os'
 import { delimiter, dirname } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { redactTokens } from '@dsh-mirror/core'
@@ -39,14 +40,14 @@ export interface DshHostOptions {
   cwd: string
   port?: string
   openBrowser?: boolean
-  /** Test seam: the program and leading arguments that run DSH. */
+  /** Test seam: the program and leading arguments that run DSH, started in `cwd`. */
   command?: readonly [string, ...string[]]
   startTimeoutMs?: number
   stopGraceMs?: number
 }
 
-/** `-y` because nobody can answer npx's install question while its input is closed. */
-export const DSH_COMMAND = ['npx', '-y', '@deepseek-ai/dsh', 'web'] as const
+/** Starts DSH in the workspace, which is `$1`. The remaining arguments are DSH's own. */
+const START_IN_WORKSPACE = 'cd -- "$1" && shift && exec dsh "$@"'
 /** Generous: the first run downloads DSH and its dependencies. */
 const START_TIMEOUT_MS = 5 * 60_000
 const STOP_GRACE_MS = 8000
@@ -54,11 +55,44 @@ const STOP_POLL_MS = 50
 const LOG_LINES = 200
 const SHOWN_LOG_LINES = 12
 
-export function dshCommandLine(options: DshHostOptions): [string, ...string[]] {
-  const [program, ...args] = options.command ?? DSH_COMMAND
-  if (!options.openBrowser) args.push('--no-open')
-  if (options.port !== undefined) args.push('--port', options.port)
-  return [program, ...args]
+export interface DshCommand {
+  program: string
+  args: string[]
+  cwd: string
+}
+
+/**
+ * How to run `dsh web` in the workspace.
+ *
+ * npx itself runs in the home directory. In the workspace it would obey that project's `.npmrc` and
+ * `node_modules`, so opening an untrusted checkout could run a program that only claims to be DSH.
+ * `-y` is there because nobody can answer npx's install question while its input is closed.
+ */
+export function dshCommand(options: DshHostOptions): DshCommand {
+  const flags = [
+    ...(options.openBrowser ? [] : ['--no-open']),
+    ...(options.port === undefined ? [] : ['--port', options.port]),
+  ]
+  if (options.command) {
+    const [program, ...args] = options.command
+    return { program, args: [...args, ...flags], cwd: options.cwd }
+  }
+  return {
+    program: 'npx',
+    args: [
+      '-y',
+      '--package=@deepseek-ai/dsh',
+      '--',
+      'sh',
+      '-c',
+      START_IN_WORKSPACE,
+      'sh',
+      options.cwd,
+      'web',
+      ...flags,
+    ],
+    cwd: homedir(),
+  }
 }
 
 /** Read the launch URL out of a `dsh web: http://…/?token=…` startup line. */
@@ -119,10 +153,10 @@ export class DshHostProcess {
         new DshHostError('Starting DSH is not supported on Windows yet. Run `dsh web` and pass its URL with --url.'),
       )
     }
-    const [program, ...args] = dshCommandLine(this.options)
+    const { program, args, cwd } = dshCommand(this.options)
     // A process group of its own lets stop() see and, if it must, kill everything npx started.
     const child = spawn(program, args, {
-      cwd: this.options.cwd,
+      cwd,
       env: environmentWithRuntime(),
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -164,7 +198,7 @@ export class DshHostProcess {
         child.once('error', (error: NodeJS.ErrnoException) => {
           finish(error.message, () =>
             error.code === 'ENOENT'
-              ? `Could not run \`${program}\` in ${this.options.cwd}. Check that the directory exists and Node.js is installed, or pass a running DSH with --url.`
+              ? `Could not run \`${program}\`. Check that Node.js is installed, or pass a running DSH with --url.`
               : `Could not run \`${program}\`: ${error.message}`,
           )
         })

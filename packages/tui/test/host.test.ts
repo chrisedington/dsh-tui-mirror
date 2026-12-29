@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { homedir } from 'node:os'
 import {
   describeStartFailure,
-  dshCommandLine,
+  dshCommand,
   DshHostProcess,
   nextHostState,
   parseLaunchLine,
@@ -47,16 +48,18 @@ describe('parseLaunchLine', () => {
   })
 })
 
-test('dshCommandLine runs DSH through npx, without a browser unless asked', () => {
-  expect(dshCommandLine({ cwd: '/' })).toEqual(['npx', '-y', '@deepseek-ai/dsh', 'web', '--no-open'])
-  expect(dshCommandLine({ cwd: '/', openBrowser: true, port: '0' })).toEqual([
-    'npx',
-    '-y',
-    '@deepseek-ai/dsh',
-    'web',
-    '--port',
-    '0',
-  ])
+describe('dshCommand', () => {
+  test('runs npx outside the workspace, so a checkout cannot replace DSH', () => {
+    const command = dshCommand({ cwd: '/work/untrusted' })
+    expect(command.program).toBe('npx')
+    expect(command.cwd).toBe(homedir())
+    expect(command.args).toContain('--package=@deepseek-ai/dsh')
+    expect(command.args.slice(-3)).toEqual(['/work/untrusted', 'web', '--no-open'])
+  })
+
+  test('opens a browser or picks a port only when asked', () => {
+    expect(dshCommand({ cwd: '/', openBrowser: true, port: '0' }).args.slice(-3)).toEqual(['web', '--port', '0'])
+  })
 })
 
 describe('describeStartFailure', () => {

@@ -126,8 +126,6 @@ describe('mirrorCommandArgs', () => {
 
   test('reconstructs mirror flags', () => {
     expect(mirrorCommandArgs(options)).toEqual([
-      '--url',
-      'http://host:1/?token=secret',
       '--session',
       'abc',
       '--read-only',
@@ -147,12 +145,15 @@ describe('mirrorCommandArgs', () => {
     expect(args).not.toContain('--url')
   })
 
-  test('never includes the launch URL or token when using a handoff file', () => {
+  test('never includes the launch URL or token', () => {
     const args = mirrorCommandArgs(options, { urlFile: '/tmp/handoff' })
     expect(args.slice(0, 2)).toEqual(['--url-file', '/tmp/handoff'])
-    expect(args.join(' ')).not.toContain('secret')
-    expect(args).not.toContain('--url')
-    expect(args).not.toContain('--token')
+    const tokenOnly = parseCliArgs(['rex'], { DSH_MIRROR_TOKEN: 'secret' })
+    for (const line of [args, mirrorCommandArgs(options), mirrorCommandArgs(tokenOnly)]) {
+      expect(line.join(' ')).not.toContain('secret')
+      expect(line).not.toContain('--url')
+      expect(line).not.toContain('--token')
+    }
   })
 })
 

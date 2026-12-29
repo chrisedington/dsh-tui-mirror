@@ -97,3 +97,9 @@ test('labels and session titles', () => {
     } as never),
   ).toBe('First prompt')
 })
+
+test('session titles cannot carry terminal escape sequences', () => {
+  const title = displaySessionTitle({ sessionId: 'session-1', title: 'a\u001b]0;owned\u0007b\u009bc\u007f' })
+  expect(title).not.toMatch(/\p{Cc}/u)
+  expect(title).toBe('a ]0;owned b c')
+})

@@ -126,7 +126,7 @@ The palette's `Switch session…` entry is important on narrow terminals where t
 
 ### Starting DSH (`host.ts`)
 
-Without a launch URL, `DshHostProcess` runs `npx -y @deepseek-ai/dsh web --no-open` and waits for the `dsh web: http://…/?token=…` line. `nextHostState()` owns every transition:
+Without a launch URL, `DshHostProcess` runs `dsh web --no-open` from the `@deepseek-ai/dsh` package through npx, and waits for the `dsh web: http://…/?token=…` line. `nextHostState()` owns every transition:
 
 | State      | Leaves on                                                      | To                                |
 | ---------- | -------------------------------------------------------------- | --------------------------------- |
@@ -134,6 +134,7 @@ Without a launch URL, `DshHostProcess` runs `npx -y @deepseek-ai/dsh web --no-op
 | `ready`    | a stop, or an exit                                             | `stopping` or `crashed`           |
 | `stopping` | the exit, which a `SIGKILL` guarantees after an 8 second grace | `stopped`                         |
 
+- npx runs in the home directory and only DSH runs in the workspace. A checkout's own `.npmrc` or `node_modules` therefore cannot replace DSH.
 - DSH runs in its own process group. A stop signals only npx, which forwards it, because DSH treats a second signal as “skip cleanup and exit now”. The group is force-killed only after the grace period.
 - Quitting, `SIGINT`, `SIGTERM` and `SIGHUP` (a closed terminal) all stop DSH. Only a `SIGKILL` of the mirror can leave it running.
 - DSH keeps its default port, so a second one fails instead of silently splitting your sessions across two writers. The error offers `--url` and `--port 0`.

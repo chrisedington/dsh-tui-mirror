@@ -25,9 +25,13 @@ export function shortenHome(path: string | undefined): string {
   return path === home ? '~' : path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path
 }
 
+/** Whitespace, plus C0, DEL and C1 controls: text from a session must not reach the terminal as an escape sequence. */
+const SPACE_OR_CONTROL = /[\s\p{Cc}]+/gu
+
+/** One safe line of at most `width` characters. */
 export function truncate(text: string, width: number): string {
   if (width <= 0) return ''
-  const single = text.replace(/\s+/g, ' ').trim()
+  const single = text.replace(SPACE_OR_CONTROL, ' ').trim()
   if (single.length <= width) return single
   return `${single.slice(0, Math.max(0, width - 1))}…`
 }

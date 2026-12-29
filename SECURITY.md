@@ -17,7 +17,7 @@ Please do not open a public issue for a vulnerability that could expose DSH sess
 - The launch token and exchanged API cookie live only in memory in the Node/Bun process.
 - Tokens are removed from parsed base URLs and display strings. Error messages point to the launch URL without echoing its token.
 - HTTP calls and the WebSocket use the API cookie issued by DSH's `/connect` endpoint. The cookie is never written to disk by the mirror.
-- The mirror makes no network requests except to the DSH base URL. Without `--url` it also runs `npx -y @deepseek-ai/dsh web`, which downloads DSH from npm if it is not cached.
+- The mirror makes no network requests except to the DSH base URL. Without `--url` it also runs `npx -y @deepseek-ai/dsh web`, which downloads DSH from npm if it is not cached. npx runs from your home directory, so a project's `.npmrc` or `node_modules` cannot substitute another program.
 - The URL of a DSH the mirror starts is read from that process's output and kept in memory. Error messages that quote DSH's output have tokens removed.
 - **Copy launch URL** in the command palette puts the full URL, token included, on your clipboard. Nothing else in the mirror reveals it.
 - `--read-only` removes prompt and cancel actions; selecting sessions and loading history use passive reads.

@@ -51,6 +51,18 @@ describe('parseDshTarget', () => {
     expect(() => parseDshTarget('file:///tmp/dsh')).toThrow(DshError)
   })
 
+  test("does not repeat a mistyped URL's token", () => {
+    const error = (() => {
+      try {
+        return parseDshTarget('127.0.0.1:3080/?token=secret')
+      } catch (reason) {
+        return reason as DshError
+      }
+    })()
+    expect(error).toBeInstanceOf(DshError)
+    expect(Bun.inspect(error)).not.toContain('secret')
+  })
+
   test('redacts tokens in arbitrary URLs', () => {
     expect(redactUrl('http://localhost:3080/?token=secret&x=1')).toBe('http://localhost:3080/?token=%3Credacted%3E&x=1')
     expect(redactUrl('token=secret other')).toBe('token=<redacted> other')

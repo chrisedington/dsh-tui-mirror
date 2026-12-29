@@ -22,8 +22,9 @@ export function parseDshTarget(input: string, options: { token?: string } = {}):
   let url: URL
   try {
     url = new URL(raw)
-  } catch (cause) {
-    throw new DshError(`Not a valid DSH URL: ${JSON.stringify(input)}`, 'DSH_CONFIG', { cause })
+  } catch {
+    // No `cause`: the parser's error repeats the input, token included.
+    throw new DshError(`Not a valid DSH URL: ${JSON.stringify(redactTokens(input))}`, 'DSH_CONFIG')
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new DshError(`DSH URL must use http:// or https:// (received ${url.protocol})`, 'DSH_CONFIG')
