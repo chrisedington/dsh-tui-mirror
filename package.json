@@ -1,6 +1,6 @@
 {
   "name": "dsh-mirror-workspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pure-proxy terminal mirror for DeepSeek Harness sessions, with an optional Rex add-on.",
   "private": true,
   "license": "MIT",

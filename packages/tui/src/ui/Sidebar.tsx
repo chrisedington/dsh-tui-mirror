@@ -1,3 +1,4 @@
+import { browsableSessions } from '../commands.ts'
 import type { MirrorUiState } from '../controller.ts'
 import { basename, displaySessionTitle, formatContext, shortenHome, truncate } from '../format.ts'
 import { useTheme } from './context.tsx'
@@ -9,10 +10,10 @@ interface SidebarProps {
   onSelect: (sessionId: string) => void
 }
 
-/** Sidebar with a keyboard-driven session list and a context card. Hidden on narrow terminals. */
+/** Sidebar with a keyboard-driven session list and a context card. Narrow terminals use SessionPicker instead. */
 export function Sidebar({ state, width, focused, onSelect }: SidebarProps) {
   const c = useTheme()
-  const visible = state.sessions.filter((item) => state.showSubagents || item.origin !== 'subagent')
+  const visible = browsableSessions(state.sessions, state.showSubagents, state.activeSessionId)
   const options = visible.map((item) => {
     const active = item.sessionId === state.activeSessionId
     const rawTitle = displaySessionTitle(item, active ? state.snapshot : null, 80)

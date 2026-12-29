@@ -36,11 +36,14 @@ interface HeaderProps {
 export function Header({ state, host, width }: HeaderProps) {
   const c = useTheme()
   const active = state.sessions.find((item) => item.sessionId === state.activeSessionId)
-  const title = displaySessionTitle(active, state.snapshot, Math.max(12, Math.min(52, width - 58)))
   const model = modelLabel(state.snapshot?.model) || 'no model'
   const status = connectionLabel(state)
   const dot = connectionColor(state.phase, c)
   const narrow = width < 92
+  // A narrow header drops the model and the host, so the title gets what the status leaves over.
+  const running = Boolean(state.snapshot?.running)
+  const room = narrow ? width - 14 - status.length - (running ? '● LIVE  '.length : 0) : width - 58
+  const title = displaySessionTitle(active, state.snapshot, Math.max(12, Math.min(52, room)))
   return (
     <box
       height={1}
@@ -60,7 +63,7 @@ export function Header({ state, host, width }: HeaderProps) {
         <text fg={state.activeSessionId ? c.textStrong : c.muted}>{state.activeSessionId ? title : 'no session'}</text>
       </box>
       <box flexDirection="row" gap={2} flexShrink={0}>
-        {state.snapshot?.running && (
+        {running && (
           <text fg={c.green}>
             <strong>● LIVE</strong>
           </text>

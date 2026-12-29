@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { RGBA, SyntaxStyle, type ScrollBoxRenderable } from '@opentui/core'
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react'
 import type { TimelineItem } from '@dsh-mirror/core'
-import { filterCommands, filterSessions, type PaletteCommand } from './commands.ts'
+import { filterCommands, filterSessions, browsableSessions, type PaletteCommand } from './commands.ts'
 import { effectivePromptMode, type MirrorController, type MirrorUiState, type Toast } from './controller.ts'
 import { displaySessionTitle, formatTokens, shortenHome } from './format.ts'
 import { resolveTheme, type Theme } from './theme.ts'
@@ -60,7 +60,7 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
   const width = dimensions.width || 120
   const height = dimensions.height || 36
-  const [sidebarFocused, setSidebarFocused] = useState(false)
+  const [sidebarWanted, setSidebarFocused] = useState(false)
   const [modal, setModal] = useState<ModalKind>(null)
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -69,6 +69,8 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
   const hostText = hostLabel(host)
 
   const showSidebar = width >= 100
+  // The terminal can shrink while the sidebar has the keyboard, for example when a phone attaches.
+  const sidebarFocused = showSidebar && sidebarWanted
   const sidebarWidth = Math.min(36, Math.max(30, Math.floor(width * 0.28)))
   const chatWidth = showSidebar ? width - sidebarWidth - 1 : width
   const modalMaxRows = Math.max(3, Math.floor((height - 10) / 2))
@@ -86,6 +88,21 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
     setSidebarFocused(false)
     setModal(kind)
   }, [])
+
+  /** The sidebar where there is room for one, the full-screen picker where there isn't. */
+  const browseSessions = useCallback((): void => {
+    if (showSidebar) setSidebarFocused((value) => !value)
+    else openModal('sessions')
+  }, [openModal, showSidebar])
+
+  const openSession = useCallback(
+    (sessionId: string): void => {
+      closeModal()
+      setSidebarFocused(false)
+      controller.selectSession(sessionId)
+    },
+    [closeModal, controller],
+  )
 
   useEffect(() => {
     const active = state.sessions.find((item) => item.sessionId === state.activeSessionId)
@@ -292,8 +309,22 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
     [commands, modal, query],
   )
   const filteredSessions = useMemo(
-    () => filterSessions(state.sessions, modal === 'sessions' ? query : '', state.activeSessionId, state.snapshot),
-    [state.sessions, state.activeSessionId, state.snapshot?.title, state.snapshot?.sessionId, modal, query],
+    () =>
+      filterSessions(
+        browsableSessions(state.sessions, state.showSubagents, state.activeSessionId),
+        modal === 'sessions' ? query : '',
+        state.activeSessionId,
+        state.snapshot,
+      ),
+    [
+      state.sessions,
+      state.showSubagents,
+      state.activeSessionId,
+      state.snapshot?.title,
+      state.snapshot?.sessionId,
+      modal,
+      query,
+    ],
   )
   const paletteIndex = Math.min(selectedIndex, Math.max(0, filteredCommands.length - 1))
   const sessionIndex = Math.min(selectedIndex, Math.max(0, filteredSessions.length - 1))
@@ -315,12 +346,9 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
     }
     if (modal === 'sessions') {
       const session = filteredSessions[sessionIndex]
-      if (!session) return
-      closeModal()
-      setSidebarFocused(false)
-      controller.selectSession(session.sessionId)
+      if (session) openSession(session.sessionId)
     }
-  }, [closeModal, controller, filteredCommands, filteredSessions, modal, paletteIndex, sessionIndex])
+  }, [closeModal, controller, filteredCommands, filteredSessions, modal, openSession, paletteIndex, sessionIndex])
 
   useKeyboard((key) => {
     if (key.eventType === 'release') return
@@ -374,14 +402,9 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
       openModal('palette')
       return
     }
-    if (ctrl && name === 'b') {
+    if ((ctrl && name === 'b') || name === 'tab') {
       consume()
-      setSidebarFocused((value) => !value)
-      return
-    }
-    if (name === 'tab') {
-      consume()
-      if (showSidebar) setSidebarFocused((value) => !value)
+      browseSessions()
       return
     }
     if (ctrl && name === 'r') {
@@ -449,15 +472,7 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
   )
 
   const sidebar = showSidebar ? (
-    <Sidebar
-      state={state}
-      width={sidebarWidth}
-      focused={sidebarFocused && modal === null}
-      onSelect={(sessionId) => {
-        setSidebarFocused(false)
-        controller.selectSession(sessionId)
-      }}
-    />
+    <Sidebar state={state} width={sidebarWidth} focused={sidebarFocused && modal === null} onSelect={openSession} />
   ) : null
 
   const modalView =
@@ -477,7 +492,9 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
         query={query}
         selectedIndex={sessionIndex}
         maxRows={modalMaxRows}
+        width={chatWidth}
         onQueryChange={setQuery}
+        onSelect={openSession}
       />
     ) : modal === 'help' ? (
       <Help compact={height < 28} ownsHost={ownsHost} />
@@ -485,9 +502,7 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
 
   const latestToast: Toast | undefined = state.toasts[state.toasts.length - 1]
 
-  const chatBody = modalView ? (
-    modalView
-  ) : state.fatal ? (
+  const chatBody = state.fatal ? (
     <ErrorView state={state} host={hostText} onRetry={() => void controller.retry()} />
   ) : state.activeSessionId === null || snapshot === null ? (
     state.phase === 'starting' || (state.phase === 'reconnecting' && state.sessions.length === 0) ? (
@@ -576,7 +591,13 @@ function MirrorApp({ controller, host, launchUrl, ownsHost, onQuit }: AppProps) 
       <Header state={state} host={hostText} width={width} />
       <box flexDirection="row" flexGrow={1} minHeight={0}>
         {sidebar}
-        <box flexDirection="column" flexGrow={1} minWidth={0} minHeight={0}>
+        {modalView && (
+          <box flexDirection="column" flexGrow={1} minWidth={0} minHeight={0}>
+            {modalView}
+          </box>
+        )}
+        {/* Hidden, not removed, so that a half-written message is still there when the dialog closes. */}
+        <box flexDirection="column" flexGrow={1} minWidth={0} minHeight={0} visible={modalView === null}>
           {chatBody}
         </box>
       </box>

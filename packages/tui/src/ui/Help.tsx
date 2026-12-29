@@ -3,7 +3,7 @@ import { useTheme } from './context.tsx'
 const SHORTCUTS: Array<[string, string]> = [
   ['enter', 'Send the prompt to DSH (Shift+Enter inserts a newline)'],
   ['ctrl+p', 'Command palette: tools, read-only, refresh, reconnect, quit'],
-  ['ctrl+b  /  tab', 'Focus the session sidebar; Enter opens the highlighted session'],
+  ['ctrl+b  /  tab', 'Browse sessions; Enter opens the highlighted one'],
   ['ctrl+o', 'Load one older page of transcript history'],
   ['ctrl+r', 'Refresh the DSH session list'],
   ['ctrl+t', 'Show or hide assistant reasoning'],
@@ -17,7 +17,7 @@ const SHORTCUTS: Array<[string, string]> = [
 const COMPACT_SHORTCUTS: Array<[string, string]> = [
   ['enter', 'Send prompt (Shift+Enter = newline)'],
   ['ctrl+p', 'Command palette'],
-  ['ctrl+b / tab', 'Focus sessions sidebar'],
+  ['ctrl+b / tab', 'Browse sessions'],
   ['ctrl+o / ctrl+r', 'Load older history / refresh sessions'],
   ['ctrl+t / ctrl+e', 'Toggle reasoning / tool output'],
   ['ctrl+g / pgup/dn', 'Jump to latest / scroll transcript'],

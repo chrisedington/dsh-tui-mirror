@@ -70,7 +70,7 @@ If DSH was started by another mirror, get the URL there with `Ctrl+P` → **Copy
 bun install
 bun run dev                 # from source
 bun run package             # build release/dsh-tui-mirror-<version>.tgz
-npm install -g ./release/dsh-tui-mirror-0.1.0.tgz
+npm install -g ./release/dsh-tui-mirror-0.1.1.tgz
 ```
 
 ### Try it without DSH
@@ -127,22 +127,22 @@ By default the mirror opens the most recent session from the current directory, 
 
 ### Keys
 
-| Key              | Action                                                               |
-| ---------------- | -------------------------------------------------------------------- |
-| `Enter`          | Send the prompt to DSH                                               |
-| `Shift+Enter`    | Insert a newline in the composer                                     |
-| `Ctrl+P`         | Command palette                                                      |
-| `Ctrl+B` / `Tab` | Focus the session sidebar (`↑`/`↓` browse, `Enter` open, `Esc` back) |
-| `Ctrl+O`         | Load one older page of transcript history                            |
-| `Ctrl+R`         | Refresh the DSH session list                                         |
-| `Ctrl+T`         | Show or hide assistant reasoning                                     |
-| `Ctrl+E`         | Collapse or expand tool arguments and output                         |
-| `Ctrl+G`         | Jump to the newest transcript item                                   |
-| `PgUp` / `PgDn`  | Scroll the transcript                                                |
-| `Ctrl+C`         | Cancel the running turn; press twice when idle to quit               |
-| `Esc`            | Close a dialog or leave the session sidebar                          |
+| Key              | Action                                                     |
+| ---------------- | ---------------------------------------------------------- |
+| `Enter`          | Send the prompt to DSH                                     |
+| `Shift+Enter`    | Insert a newline in the composer                           |
+| `Ctrl+P`         | Command palette                                            |
+| `Ctrl+B` / `Tab` | Browse sessions (`↑`/`↓` browse, `Enter` open, `Esc` back) |
+| `Ctrl+O`         | Load one older page of transcript history                  |
+| `Ctrl+R`         | Refresh the DSH session list                               |
+| `Ctrl+T`         | Show or hide assistant reasoning                           |
+| `Ctrl+E`         | Collapse or expand tool arguments and output               |
+| `Ctrl+G`         | Jump to the newest transcript item                         |
+| `PgUp` / `PgDn`  | Scroll the transcript                                      |
+| `Ctrl+C`         | Cancel the running turn; press twice when idle to quit     |
+| `Esc`            | Close a dialog or leave the session sidebar                |
 
-On terminals narrower than 100 columns the sidebar is hidden; use `Ctrl+P → Switch session…` to open the searchable session picker.
+On terminals narrower than 100 columns, such as a phone, `Ctrl+B` opens a searchable session picker in place of the sidebar. You can also tap or click a session there.
 
 ## What “pure proxy” means here
 

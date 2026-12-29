@@ -122,7 +122,7 @@ OpenTUI React is the only renderer dependency:
 - `ui/CommandPalette.tsx` and `ui/SessionPicker.tsx` are fixed-window lists with filter inputs and deterministic result windows (`commands.ts`).
 - `ui/Help.tsx`, `ui/ErrorView.tsx`, and `ui/Header.tsx` cover onboarding, fatal errors, and status.
 
-The palette's `Switch session…` entry is important on narrow terminals where the sidebar is hidden.
+On narrow terminals, `Ctrl+B` and the palette's `Switch session…` entry open the same picker, because there is no room for the sidebar.
 
 ### Starting DSH (`host.ts`)
 

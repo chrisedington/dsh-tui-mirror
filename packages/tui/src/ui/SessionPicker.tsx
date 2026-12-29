@@ -10,7 +10,9 @@ interface SessionPickerProps {
   query: string
   selectedIndex: number
   maxRows: number
+  width: number
   onQueryChange: (value: string) => void
+  onSelect: (sessionId: string) => void
 }
 
 function sessionDescription(session: SessionListItem, now = Date.now()): string {
@@ -32,10 +34,14 @@ export function SessionPicker({
   query,
   selectedIndex,
   maxRows,
+  width,
   onQueryChange,
+  onSelect,
 }: SessionPickerProps) {
   const c = useTheme()
   const { rows, start, selected } = resultWindow(sessions, selectedIndex, maxRows)
+  // The dialog and each row take 6 columns of padding.
+  const rowWidth = Math.max(12, width - 6)
   return (
     <box flexDirection="column" flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <box flexDirection="row" justifyContent="space-between">
@@ -68,7 +74,9 @@ export function SessionPicker({
       <box flexDirection="column" flexGrow={1} marginTop={1} minHeight={0}>
         {rows.length === 0 ? (
           <box paddingTop={1}>
-            <text fg={c.muted}>No sessions match “{query}”.</text>
+            <text fg={c.muted} wrapMode="word">
+              {query ? `No sessions match “${query}”.` : 'No sessions yet. Start a chat in DSH, then refresh.'}
+            </text>
           </box>
         ) : (
           rows.map((session, offset) => {
@@ -76,7 +84,10 @@ export function SessionPicker({
             const active = index === selected
             const viewing = session.sessionId === activeSessionId
             const rawTitle = displaySessionTitle(session, viewing ? snapshot : null, 84)
-            const title = `${session.origin === 'subagent' ? '↳ ' : ''}${rawTitle}`
+            const title = truncate(
+              `${session.origin === 'subagent' ? '↳ ' : ''}${rawTitle}`,
+              viewing ? rowWidth - ' viewing'.length : rowWidth,
+            )
             return (
               <box
                 key={session.sessionId}
@@ -86,6 +97,7 @@ export function SessionPicker({
                 paddingRight={1}
                 height={2}
                 flexShrink={0}
+                onMouseDown={() => onSelect(session.sessionId)}
               >
                 <box flexDirection="row" justifyContent="space-between">
                   <text fg={active ? c.selectedText : c.textStrong}>
@@ -93,7 +105,7 @@ export function SessionPicker({
                   </text>
                   {viewing ? <text fg={active ? c.muted : c.accent}>viewing</text> : null}
                 </box>
-                <text fg={active ? c.muted : c.dim}>{sessionDescription(session)}</text>
+                <text fg={active ? c.muted : c.dim}>{truncate(sessionDescription(session), rowWidth)}</text>
               </box>
             )
           })

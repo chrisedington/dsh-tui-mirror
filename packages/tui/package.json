@@ -1,6 +1,6 @@
 {
   "name": "dsh-tui-mirror",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A pure-proxy terminal mirror for DeepSeek Harness sessions, built with OpenTUI.",
   "license": "MIT",
   "repository": {

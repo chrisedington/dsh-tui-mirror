@@ -25,6 +25,15 @@ export function filterCommands(commands: readonly PaletteCommand[], query: strin
   )
 }
 
+/** The sessions to browse. Subagents are left out unless asked for, except one that is open. */
+export function browsableSessions(
+  sessions: readonly SessionListItem[],
+  showSubagents: boolean,
+  activeSessionId: string | null,
+): SessionListItem[] {
+  return sessions.filter((item) => showSubagents || item.origin !== 'subagent' || item.sessionId === activeSessionId)
+}
+
 export function filterSessions(
   sessions: readonly SessionListItem[],
   query: string,
